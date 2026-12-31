@@ -5,12 +5,27 @@
   var burger = document.getElementById('burger');
   var nav = document.getElementById('nav');
   if (burger && nav) {
-    burger.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
+    var setMenu = function (open) {
+      nav.classList.toggle('open', open);
+      document.body.classList.toggle('nav-open', open);
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    burger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMenu(!nav.classList.contains('open'));
     });
     nav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+      if (e.target.tagName === 'A') { setMenu(false); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!nav.classList.contains('open')) { return; }
+      if (!nav.contains(e.target) && !burger.contains(e.target)) { setMenu(false); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); burger.focus(); }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 719 && nav.classList.contains('open')) { setMenu(false); }
     });
   }
 
@@ -19,9 +34,13 @@
   if ('IntersectionObserver' in window && cards.length) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        if (!en.isIntersecting) { return; }
+        var i = cards.indexOf(en.target);
+        en.target.style.transitionDelay = Math.min((i % 3) * 70, 140) + 'ms';
+        en.target.classList.add('in');
+        io.unobserve(en.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
     cards.forEach(function (c) { io.observe(c); });
   } else {
     cards.forEach(function (c) { c.classList.add('in'); });
@@ -43,7 +62,7 @@
                  (!state.cat || card.dataset.cat === state.cat) &&
                  (!state.size || card.dataset.size === state.size);
         card.hidden = !ok;
-        if (ok) { shown++; card.classList.add('in'); }
+        if (ok) { shown++; card.style.transitionDelay = '0ms'; card.classList.add('in'); }
       });
       if (count) { count.textContent = shown + ' لوحة'; }
       if (empty) { empty.hidden = shown !== 0; }

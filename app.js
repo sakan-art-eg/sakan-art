@@ -100,6 +100,11 @@
   if (pdpMain && main) {
     pdpMain.addEventListener('click', function () { openLb(main.src, main.alt); });
   }
+  if (pdpMain && main) {
+    pdpMain.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(main.src, main.alt); }
+    });
+  }
   if (lbClose) { lbClose.addEventListener('click', closeLb); }
   if (lb) {
     lb.addEventListener('click', function (e) { if (e.target === lb) { closeLb(); } });
